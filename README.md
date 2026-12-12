@@ -1,5 +1,29 @@
 # Creating Quicklinks in the Startbar of Windows
 
+## Installation
+
+**Requirements**
+- Windows 10 or 11 (x64)
+- [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) (required, install it before starting the app)
+
+**Install**
+1. Download `AdiQuickLauncher.exe` from the [Releases](../../releases) page.
+2. Run the setup. Default location: `C:\Program Files\AdiSoft\AdiQuickLauncher`.
+3. Start **AdiQuickLauncher** from the Start menu (this is the Manager).
+
+**First steps**
+1. In the Manager click **+ Add Launcher** and give it a name.
+2. Add folders or applications with **Add Folder** / **Add Item**. Right-click an entry to edit or remove it.
+3. Optional: change the icon with **Change Icon**.
+4. Click **Create Link on Desktop**.
+5. Start the new desktop link. The list opens.
+6. Right-click its icon in the taskbar and choose **Pin to taskbar**.
+7. You can delete the desktop link now. Right-click the pinned icon to see all your links.
+
+Each launcher gets its own link, so you can pin several (e.g. "Develop", "Office").
+
+**Uninstall**: Windows Settings > Apps > AdiQuickLauncher.
+
 ## Why:
 Since the StartMenu of Windows 10 or later I never could add some simple links to files, folder or applications.
 OpenShell is nice but I have a lot of links and need more organization. Thats why I created this app just for me and published it if someone having the same problems.
@@ -27,8 +51,8 @@ If you open that list you just say "Pin to Taskbar" in the Taskbar menu (right m
 - fixed the version no problems
 
 ## A little bit technical stuff:
-I used Jetbrains Rider and .NET 8. The setup I created with OpenSource Application Inno Setup Compiler ([Inno Setup Homepage](https://jrsoftware.org/isinfo.php)).
-All profiles are saved under %APPDATA%\AppData\Roaming\AdiSoft\AdiQuickLauncher\GUID.json with an ID, Name, IconPath and a list with items/links (Name, Path, IsDirectory)
+I used Jetbrains Rider and .NET 10. The setup I created with OpenSource Application Inno Setup Compiler ([Inno Setup Homepage](https://jrsoftware.org/isinfo.php)).
+All profiles are saved under %APPDATA%\AdiSoft\AdiQuickLauncher\GUID.json with an ID, Name, IconPath, IsPinned and a list with items/links (Name, Path, IsDirectory, Order, Parameters).
 
 ## Still to do:
 
