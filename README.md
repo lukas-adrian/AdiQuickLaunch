@@ -35,6 +35,9 @@ If you open that list you just say "Pin to Taskbar" in the Taskbar menu (right m
 
 ## Last changes:
 
+### 26.5.7.17
+- Installer checks for the .NET 10 Desktop Runtime and shows the download link if missing
+
 ### 26.5.7.16
 - Pinned Launcher saved
 - added optional parameter to each app/folder
