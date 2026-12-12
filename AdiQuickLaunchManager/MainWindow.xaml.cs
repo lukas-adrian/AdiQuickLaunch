@@ -404,8 +404,44 @@ namespace AdiQuickLaunchManager
          DragDrop.DoDragDrop(FoldersList, new DataObject(typeof(QuickLauncher.QuickItem), _draggedItem), DragDropEffects.Move);
          _draggedItem = null;
       }
+      
+      private void HandleFileDrop(DragEventArgs e)
+      {
+         var launcher = LaunchersList.SelectedItem as QuickLauncher;
+         if (launcher == null) return;
 
-      private void FoldersList_Drop(object sender, DragEventArgs e)
+         var paths = (string[])e.Data.GetData(DataFormats.FileDrop);
+         foreach (string path in paths)
+         {
+            string resolvedPath = path;
+            bool isDir = Directory.Exists(path);
+
+            if (!isDir && Path.GetExtension(path).Equals(".lnk", StringComparison.OrdinalIgnoreCase))
+            {
+               string resolved = Shared.ResolveShortcut(path);
+               if (!string.IsNullOrEmpty(resolved))
+               {
+                  resolvedPath = resolved;
+                  isDir = Directory.Exists(resolved);
+               }
+            }
+
+            if (launcher.Items.Any(i => i.Path.Equals(resolvedPath, StringComparison.OrdinalIgnoreCase)))
+               continue;
+
+            launcher.Items.Add(new QuickLauncher.QuickItem
+            {
+               Name = Path.GetFileNameWithoutExtension(path),
+               Path = resolvedPath,
+               IsDirectory = isDir,
+               Order = launcher.Items.Count
+            });
+         }
+         Shared.SaveLauncher(launcher);
+         return;
+      }
+
+      private void HandleReorderDrop(DragEventArgs e)
       {
          var draggedItem = e.Data.GetData(typeof(QuickLauncher.QuickItem)) as QuickLauncher.QuickItem;
          if (draggedItem == null) return;
@@ -425,6 +461,16 @@ namespace AdiQuickLaunchManager
 
          launcher.Items.Move(oldIndex, newIndex);
          Shared.SaveLauncher(launcher);
+      }
+
+      private void FoldersList_Drop(object sender, DragEventArgs e)
+      {
+         if (e.Data.GetDataPresent(DataFormats.FileDrop))
+         {
+            HandleFileDrop(e);
+         }
+         
+         HandleReorderDrop(e);
       }
 
       private void EditItem_Click(object sender, RoutedEventArgs e)

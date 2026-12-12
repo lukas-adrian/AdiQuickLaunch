@@ -98,8 +98,13 @@
                      AllowDrop="True"
                      PreviewMouseLeftButtonDown="FileListBox_PreviewMouseLeftButtonDown"
                      PreviewMouseMove="FileListBox_PreviewMouseMove"
-                     Drop="FileListBox_Drop">
-
+                     Drop="FileListBox_Drop"
+                     PreviewMouseRightButtonDown="FileListBox_PreviewMouseRightButtonDown">
+               <ListBox.ContextMenu>
+                  <ContextMenu>
+                     <MenuItem Header="Remove" Click="RemoveItem_Click"/>
+                  </ContextMenu>
+               </ListBox.ContextMenu>
                <ListBox.GroupStyle>
                   <GroupStyle>
                      <GroupStyle.HeaderTemplate>

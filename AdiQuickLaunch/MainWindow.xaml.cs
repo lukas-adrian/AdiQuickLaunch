@@ -12,10 +12,10 @@ using System.Windows.Shell;
 using System.Windows.Threading;
 using AdiQuickLaunchLib;
 using Application = System.Windows.Application;
+using DataFormats = System.Windows.DataFormats;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 using MessageBox = System.Windows.MessageBox;
 using Path = System.IO.Path;
-using ComTypes = System.Runtime.InteropServices.ComTypes;
 using DataObject = System.Windows.DataObject;
 using DragDropEffects = System.Windows.DragDropEffects;
 using DragEventArgs = System.Windows.DragEventArgs;
@@ -208,7 +208,7 @@ namespace AdiQuickLaunch
                }
                else if (Path.GetExtension(item.FullPath).Equals(".lnk", StringComparison.OrdinalIgnoreCase))
                {
-                  string exePath = ResolveShortcut(item.FullPath);
+                  string exePath = Shared.ResolveShortcut(item.FullPath);
                   task.ApplicationPath = exePath;
                   task.Arguments = "";
                   task.IconResourcePath = exePath;
@@ -246,101 +246,8 @@ namespace AdiQuickLaunch
                 MessageBoxImage.Error
             );
          }
-
-         string ResolveShortcut(string shortcutPath)
-         {
-            var shellLink = (AdiQuickLaunchLib.IconHelper.IShellLink)new AdiQuickLaunchLib.IconHelper.ShellLink();
-            var persist = (ComTypes.IPersistFile)shellLink;
-    
-            persist.Load(shortcutPath, 0); // 0 = STGM_READ
-    
-            var sb = new System.Text.StringBuilder(260); // MAX_PATH
-            shellLink.GetPath(sb, sb.Capacity, IntPtr.Zero, 0);
-    
-            return sb.ToString();
-         }
       }
 
-      // private void LoadFileList(List<QuickLauncher.QuickItem> lstFolder)
-      // {
-      //    items = new ObservableCollection<FileSystemItem>();
-      //
-      //    foreach (QuickLauncher.QuickItem cItem in lstFolder)
-      //    {
-      //       try
-      //       {
-      //          //FileAttributes attr = File.GetAttributes(cItem.Path);
-      //          //if ((attr & FileAttributes.Directory) == FileAttributes.Directory)
-      //          if(cItem.IsDirectory)
-      //          {
-      //             if (!Directory.Exists(cItem.Path))
-      //             {
-      //                string iconPath = "/Assets/foldernotexists.ico";
-      //                Uri iconUri = new Uri(iconPath, UriKind.Relative);
-      //                BitmapImage iconSource = new BitmapImage(iconUri);
-      //
-      //                items.Add(new FileSystemItem
-      //                {
-      //                   Name = $"{cItem.Name} (Missing)",
-      //                   FullPath = cItem.Path,
-      //                   IsDirectory = false,
-      //                   Category = "Files",
-      //                   Icon = iconSource
-      //                });
-      //             }
-      //             else
-      //             {
-      //                items.Add(new FileSystemItem
-      //                {
-      //                   Name = cItem.Name,
-      //                   FullPath = cItem.Path,
-      //                   IsDirectory = true,
-      //                   Category = "Direcotries",
-      //                   Icon = AdiQuickLaunchLib.IconHelper.GetIcon(cItem.Path, true)
-      //                });
-      //             }
-      //          }
-      //          else
-      //          {
-      //             if (!File.Exists(cItem.Path))
-      //             {
-      //                string iconPath = "/Assets/filenotexists.ico";
-      //                Uri iconUri = new Uri(iconPath, UriKind.Relative);
-      //                BitmapImage iconSource = new BitmapImage(iconUri);
-      //
-      //                items.Add(new FileSystemItem
-      //                {
-      //                   Name = $"{cItem.Name} (Missing)",
-      //                   FullPath = cItem.Path,
-      //                   IsDirectory = false,
-      //                   Category = "Files",
-      //                   Icon = iconSource
-      //                });
-      //             }
-      //             else
-      //             {
-      //                items.Add(new FileSystemItem
-      //                {
-      //                   Name = cItem.Name,
-      //                   FullPath = cItem.Path,
-      //                   IsDirectory = false,
-      //                   Category = "Files",
-      //                   Icon = AdiQuickLaunchLib.IconHelper.GetIcon(cItem.Path, false)
-      //                });
-      //             }
-      //          }
-      //       }
-      //       catch (Exception e)
-      //       {
-      //          Console.WriteLine($"{cItem.Path} =  {e.Message}");
-      //       }
-      //       
-      //
-      //    }
-      //
-      //    FileListBox.ItemsSource = items;
-      // }
-      
       private void LoadFileList(List<QuickLauncher.QuickItem> lstFolder)
       {
          items = new ObservableCollection<FileSystemItem>();
@@ -478,6 +385,8 @@ namespace AdiQuickLaunch
 
       private void FileListBox_MouseClick(Object sender, MouseButtonEventArgs e)
       {
+         if (e.ChangedButton != MouseButton.Left) return;
+         
          if (FileListBox.SelectedItem is FileSystemItem item)
          {
             OpenItem(item);
@@ -500,9 +409,53 @@ namespace AdiQuickLaunch
 
          DragDrop.DoDragDrop(FileListBox, new DataObject(typeof(FileSystemItem), _draggedItem), DragDropEffects.Move);
       }
+      
+      private void HandleFileDrop(DragEventArgs e)
+      {
+         if (_currentLauncher == null) return;
+
+         var paths = (string[])e.Data.GetData(DataFormats.FileDrop);
+         foreach (string path in paths)
+         {
+            string resolvedPath = path;
+            bool isDir = Directory.Exists(path);
+
+            // Verknüpfungen auf ihr Ziel auflösen
+            if (!isDir && Path.GetExtension(path).Equals(".lnk", StringComparison.OrdinalIgnoreCase))
+            {
+               string resolved = Shared.ResolveShortcut(path);
+               if (!string.IsNullOrEmpty(resolved))
+               {
+                  resolvedPath = resolved;
+                  isDir = Directory.Exists(resolved);
+               }
+            }
+
+            if (_currentLauncher.Items.Any(i => i.Path.Equals(resolvedPath, StringComparison.OrdinalIgnoreCase)))
+               continue;
+
+            _currentLauncher.Items.Add(new QuickLauncher.QuickItem
+            {
+               Name = Path.GetFileNameWithoutExtension(path),
+               Path = resolvedPath,
+               IsDirectory = isDir,
+               Order = _currentLauncher.Items.Count
+            });
+         }
+
+         Shared.SaveLauncher(_currentLauncher);
+         LoadFileList(_currentLauncher.Items.ToList());
+         CreateJumpList(items);
+      }
 
       private void FileListBox_Drop(object sender, DragEventArgs e)
       {
+         if (e.Data.GetDataPresent(DataFormats.FileDrop))
+         {
+            HandleFileDrop(e);
+            return;
+         }
+         
          var draggedItem = e.Data.GetData(typeof(FileSystemItem)) as FileSystemItem;
          if (draggedItem == null) return;
 
@@ -558,6 +511,44 @@ namespace AdiQuickLaunch
       {
          if (e.ButtonState == MouseButtonState.Pressed)
             this.DragMove();
+      }
+
+      private void RemoveItem_Click(object sender, RoutedEventArgs e)
+      {
+         if (FileListBox.SelectedItem is not FileSystemItem item || _currentLauncher == null) return;
+
+         // Fokusverlust verhindern, solange die Rückfrage offen ist
+         bool wasPinned = _isPinned;
+         _isPinned = true;
+
+         var result = MessageBox.Show(
+            $"Remove '{item.Name}'?", "Confirm Remove",
+            MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+         _isPinned = wasPinned;
+
+         if (result != MessageBoxResult.Yes) return;
+
+         items.Remove(item);
+
+         var match = _currentLauncher.Items.FirstOrDefault(q => q.Path == item.FullPath);
+         if (match != null)
+         {
+            _currentLauncher.Items.Remove(match);
+            Shared.SaveLauncher(_currentLauncher);
+         }
+
+         CreateJumpList(items);
+      }
+
+      private void FileListBox_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+      {
+         var element = e.OriginalSource as DependencyObject;
+         while (element != null && element is not ListBoxItem)
+            element = VisualTreeHelper.GetParent(element);
+
+         if (element is ListBoxItem lbi)
+            lbi.IsSelected = true;
       }
    }
 
