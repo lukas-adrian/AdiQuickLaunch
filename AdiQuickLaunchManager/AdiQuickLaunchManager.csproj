@@ -24,6 +24,16 @@
     </None>
   </ItemGroup>
 
+  <Target Name="PortableMarker" AfterTargets="Publish" Condition="$(PublishDir.Contains('Portable'))">
+    <WriteLinesToFile File="$(PublishDir)portable.txt" Lines="portable" Overwrite="true"/>
+  </Target>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
   <ItemGroup>
     <None Remove="Assets\icon.ico" />
     <ProjectReference Include="..\AdiQuickLaunchLib\AdiQuickLaunchLib.csproj" />

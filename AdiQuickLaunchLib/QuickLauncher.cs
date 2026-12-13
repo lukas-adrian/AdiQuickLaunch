@@ -18,9 +18,12 @@ namespace AdiQuickLaunchLib
          public string Parameters { get; set; } = "";
          
          [JsonIgnore]
+         public string ResolvedPath => Environment.ExpandEnvironmentVariables(Path);
+         
+         [JsonIgnore]
          public bool IsMissing => IsDirectory 
-            ? !Directory.Exists(Path) 
-            : !File.Exists(Path);
+            ? !Directory.Exists(ResolvedPath) 
+            : !File.Exists(ResolvedPath);
          
          public string Name
          {
@@ -68,7 +71,7 @@ namespace AdiQuickLaunchLib
          
          public string Path { get; set; }
          public bool IsDirectory { get; set; }
-
+         
          public override string ToString()
          {
             return Path;
@@ -88,7 +91,7 @@ namespace AdiQuickLaunchLib
 
                // 2. Attempt to load the specific icon dynamically.
                // NOTE: IconHelper.GetIcon returns null on failure.
-               ImageSource loadedIcon = IconHelper.GetIcon(this.Path, this.IsDirectory);
+               ImageSource loadedIcon = IconHelper.GetIcon(this.ResolvedPath, this.IsDirectory);
          
                if (loadedIcon != null)
                {
@@ -113,6 +116,14 @@ namespace AdiQuickLaunchLib
          public event PropertyChangedEventHandler PropertyChanged;
          protected void OnPropertyChanged(string propertyName) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+         
+               
+         public void RefreshState()
+         {
+            _iconSource = null;
+            OnPropertyChanged(nameof(IconSource));
+            OnPropertyChanged(nameof(IsMissing));
+         }
       }
       
       private static ImageSource GetEmojiFallback(bool isDirectory)
@@ -138,6 +149,7 @@ namespace AdiQuickLaunchLib
          set { _name = value; OnPropertyChanged(nameof(Name)); }
       }
 
+
       public string IconPath
       {
          get => _iconPath;
@@ -162,6 +174,7 @@ namespace AdiQuickLaunchLib
 
          return false;
       }
+      
       
       public event PropertyChangedEventHandler PropertyChanged;
       protected void OnPropertyChanged(string propertyName) =>

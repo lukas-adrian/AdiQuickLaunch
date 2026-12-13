@@ -36,12 +36,16 @@
     </Resource>
   </ItemGroup>
 
-<!--  <Target Name="PostBuild" AfterTargets="PostBuildEvent">-->
-<!--    <Exec Command="call &quot;CopyToManager.bat&quot;" />-->
-<!--  </Target>-->
-<!--  <Target Name="SetAutoVersion" BeforeTargets="BeforeBuild">-->
-<!--    <Exec Command="powershell -ExecutionPolicy Bypass -File &quot;$(SolutionDir)SetVersion.ps1&quot;" />-->
-<!--  </Target>-->
+    <Target Name="PortableMarker" AfterTargets="Publish" Condition="$(PublishDir.Contains('Portable'))">
+        <WriteLinesToFile File="$(PublishDir)portable.txt" Lines="portable" Overwrite="true"/>
+    </Target>
+
+    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+        <DebugType>none</DebugType>
+        <DebugSymbols>false</DebugSymbols>
+        <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    </PropertyGroup>
 
 
 </Project>
+inno

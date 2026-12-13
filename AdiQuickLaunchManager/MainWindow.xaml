@@ -43,6 +43,8 @@
                <!-- ListBox fills all remaining -->
                <RowDefinition Height="Auto"/>
                <!-- Button at bottom -->
+               <RowDefinition Height="Auto"/>
+               <!-- Button at bottom -->
             </Grid.RowDefinitions>
 
             <!-- Title -->
@@ -59,6 +61,14 @@
                  Background="Transparent"
                  BorderThickness="0"
                  Foreground="White">
+               
+               <ListBox.ContextMenu>
+                  <ContextMenu>
+                     <MenuItem Header="Duplicate" Click="DuplicateLauncher_Click"/>
+                     <MenuItem Header="Export..." Click="ExportLauncher_Click"/>
+                     <MenuItem Header="Delete" Click="DeleteLauncher_Click"/>
+                  </ContextMenu>
+               </ListBox.ContextMenu>
 
                <!-- ItemContainerStyle -->
                <ListBox.ItemContainerStyle>
@@ -111,8 +121,21 @@
                 Foreground="White"
                 BorderThickness="0"
                 Padding="15,8"
+                Margin="5"
                 FontWeight="Bold"
                 Cursor="Hand"/>
+            
+            <!-- Add button pinned to bottom -->
+            <Button Grid.Row="3"
+                    Content="Import Launcher"
+                    Click="ImportLauncher_Click"
+                    Background="#007ACC"
+                    Foreground="White"
+                    BorderThickness="0"
+                    Padding="15,8"
+                    Margin="5"
+                    FontWeight="Bold"
+                    Cursor="Hand"/>
          </Grid>
       </Border>
 

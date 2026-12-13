@@ -50,6 +50,18 @@
                            FontWeight="Bold"
                            VerticalAlignment="Center"
                            Margin="10,0"/>
+            <Button Content="⚙"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Width="30" Height="25"
+                    Background="Transparent"
+                    Foreground="White"
+                    BorderThickness="0"
+                    FontSize="14"
+                    Margin="0,0,60,0"
+                    Cursor="Hand"
+                    ToolTip="Open Manager"
+                    Click="OpenManager_Click"/>
             <ToggleButton x:Name="PinButton"
                           HorizontalAlignment="Right"
                           VerticalAlignment="Center"
@@ -102,6 +114,7 @@
                      PreviewMouseRightButtonDown="FileListBox_PreviewMouseRightButtonDown">
                <ListBox.ContextMenu>
                   <ContextMenu>
+                     <MenuItem Header="Run as administrator" Click="RunAsAdmin_Click"/>
                      <MenuItem Header="Remove" Click="RemoveItem_Click"/>
                   </ContextMenu>
                </ListBox.ContextMenu>

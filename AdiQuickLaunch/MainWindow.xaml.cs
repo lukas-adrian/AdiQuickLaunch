@@ -265,44 +265,44 @@ namespace AdiQuickLaunch
             {
                if (cItem.IsDirectory)
                {
-                  string iconPath = Directory.Exists(cItem.Path)
+                  string iconPath = Directory.Exists(cItem.ResolvedPath)
                      ? null
                      : "/Assets/foldernotexists.ico";
 
                   items.Add(new FileSystemItem
                   {
-                     Name = Directory.Exists(cItem.Path) ? cItem.Name : $"{cItem.Name} (Missing)",
-                     IsMissing = !Directory.Exists(cItem.Path),
-                     FullPath = cItem.Path,
+                     Name = Directory.Exists(cItem.ResolvedPath) ? cItem.Name : $"{cItem.Name} (Missing)",
+                     IsMissing = !Directory.Exists(cItem.ResolvedPath),
+                     FullPath = cItem.ResolvedPath,
                      IsDirectory = true,
                      Parameters = cItem.Parameters,
-                     Icon = Directory.Exists(cItem.Path)
-                        ? AdiQuickLaunchLib.IconHelper.GetIcon(cItem.Path, true)
+                     Icon = Directory.Exists(cItem.ResolvedPath)
+                        ? AdiQuickLaunchLib.IconHelper.GetIcon(cItem.ResolvedPath, true)
                         : new BitmapImage(new Uri(iconPath, UriKind.Relative))
                   });
                }
                else
                {
-                  string iconPath = File.Exists(cItem.Path)
+                  string iconPath = File.Exists(cItem.ResolvedPath)
                      ? null
                      : "/Assets/filenotexists.ico";
 
                   items.Add(new FileSystemItem
                   {
-                     Name = File.Exists(cItem.Path) ? cItem.Name : $"{cItem.Name} (Missing)",
+                     Name = File.Exists(cItem.ResolvedPath) ? cItem.Name : $"{cItem.Name} (Missing)",
                      Parameters = cItem.Parameters,
-                     IsMissing = !File.Exists(cItem.Path),
-                     FullPath = cItem.Path,
+                     IsMissing = !File.Exists(cItem.ResolvedPath),
+                     FullPath = cItem.ResolvedPath,
                      IsDirectory = false,
-                     Icon = File.Exists(cItem.Path)
-                        ? AdiQuickLaunchLib.IconHelper.GetIcon(cItem.Path, false)
+                     Icon = File.Exists(cItem.ResolvedPath)
+                        ? AdiQuickLaunchLib.IconHelper.GetIcon(cItem.ResolvedPath, false)
                         : new BitmapImage(new Uri(iconPath, UriKind.Relative))
                   });
                }
             }
             catch (Exception ex)
             {
-               Console.WriteLine($"{cItem.Path} = {ex.Message}");
+               Console.WriteLine($"{cItem.ResolvedPath} = {ex.Message}");
             }
          }
 
@@ -323,7 +323,7 @@ namespace AdiQuickLaunch
             if (result == MessageBoxResult.Yes)
             {
                items.Remove(item);
-               var match = _currentLauncher.Items.FirstOrDefault(q => q.Path == item.FullPath);
+               var match = _currentLauncher.Items.FirstOrDefault(q => q.ResolvedPath == item.FullPath);
                if (match != null)
                {
                   _currentLauncher.Items.Remove(match);
@@ -483,7 +483,7 @@ namespace AdiQuickLaunch
          {
             for (int i = 0; i < items.Count; i++)
             {
-               var match = _currentLauncher.Items.FirstOrDefault(q => q.Path == items[i].FullPath);
+               var match = _currentLauncher.Items.FirstOrDefault(q => q.ResolvedPath == items[i].FullPath);
                if (match != null)
                   match.Order = i;
             }
@@ -531,7 +531,7 @@ namespace AdiQuickLaunch
 
          items.Remove(item);
 
-         var match = _currentLauncher.Items.FirstOrDefault(q => q.Path == item.FullPath);
+         var match = _currentLauncher.Items.FirstOrDefault(q => q.ResolvedPath == item.FullPath);
          if (match != null)
          {
             _currentLauncher.Items.Remove(match);
@@ -549,6 +549,47 @@ namespace AdiQuickLaunch
 
          if (element is ListBoxItem lbi)
             lbi.IsSelected = true;
+      }
+      
+      private void RunAsAdmin_Click(object sender, RoutedEventArgs e)
+      {
+         if (FileListBox.SelectedItem is not FileSystemItem item) return;
+      
+         // Ordner und fehlende Dateien brauchen kein Admin
+         if (item.IsDirectory || !File.Exists(item.FullPath)) return;
+      
+         try
+         {
+            Process.Start(new ProcessStartInfo
+            {
+               FileName = item.FullPath,
+               Arguments = item.Parameters,
+               UseShellExecute = true,
+               Verb = "runas"
+            });
+            this.Close();
+         }
+         catch (System.ComponentModel.Win32Exception)
+         {
+            // UAC-Abfrage wurde abgebrochen, nichts tun
+         }
+      }
+
+      private void OpenManager_Click(object sender, RoutedEventArgs e)
+      {
+         string launcherDir = AppContext.BaseDirectory;
+         // Manager liegt eine Ebene höher (Installer: {app}\AdiQuickLaunchItem)
+         string managerExe = Path.GetFullPath(Path.Combine(launcherDir, "..", "AdiQuickLaunchManager.exe"));
+
+         if (!File.Exists(managerExe))
+         {
+            MessageBox.Show("Manager not found:\n" + managerExe, "Error",
+               MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+         }
+
+         Process.Start(new ProcessStartInfo { FileName = managerExe, UseShellExecute = true });
+         this.Close();
       }
    }
 

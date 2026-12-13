@@ -1,6 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -186,7 +187,7 @@ namespace AdiQuickLaunchManager
 
          string sQLauncherPath = GetApplicationInstallPath();
 #if DEBUG
-         sQLauncherPath = @"D:\Development\AdiSoft\AdiQuickLaunch\AdiQuickLaunch\bin\x64\Debug\net10.0-windows";
+         sQLauncherPath = @"D:\Development\AdiSoft\AdiQuickLaunch\AdiQuickLaunch\bin\x64\Debug\net10.0-windows10.0.22621.0";
 #endif
          string sQLaunchAppl = Path.Combine(sQLauncherPath, @"AdiQuickLaunch.exe");
 
@@ -194,9 +195,7 @@ namespace AdiQuickLaunchManager
 
          string sDestLink = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), $"{launcher.Name}.lnk");
 
-         string lauchnerProfile = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            manufacturer, productName, $"{launcher.Id}.json");
+         string lauchnerProfile = Path.Combine(Shared.GetDataFolder(), $"{launcher.Id}.json");
 
          CreateShortcut(sDestLink, sQLaunchAppl, lauchnerProfile, launcher.IconPath);
 
@@ -248,7 +247,7 @@ namespace AdiQuickLaunchManager
       //    }
       // }
 
-      private  string GetApplicationInstallPath()
+      private string GetApplicationInstallPath()
       {
          
          string sBaseDir = AppDomain.CurrentDomain.BaseDirectory;
@@ -287,7 +286,7 @@ namespace AdiQuickLaunchManager
                {
                   Name = dialog.ItemName,
                   Path = dialog.ItemPath,
-                  IsDirectory = true,
+                  IsDirectory = dialog.ItemIsDirectory,
                   Order = launcher.Items.Count
                });
                Shared.SaveLauncher(launcher);
@@ -314,7 +313,7 @@ namespace AdiQuickLaunchManager
                   Name = dialog.ItemName,
                   Path = dialog.ItemPath,
                   Parameters = dialog.ItemParameters,
-                  IsDirectory = false,
+                  IsDirectory = dialog.ItemIsDirectory,
                   Order = launcher.Items.Count
                });
                Shared.SaveLauncher(launcher);
@@ -486,6 +485,9 @@ namespace AdiQuickLaunchManager
             item.Name = dialog.ItemName;
             item.Path = dialog.ItemPath;
             item.Parameters = dialog.ItemParameters;
+            item.IsDirectory = dialog.ItemIsDirectory;
+            item.RefreshState();
+            
             Shared.SaveLauncher(launcher);
          }
       }
@@ -493,6 +495,74 @@ namespace AdiQuickLaunchManager
       private void ContextRemoveItem_Click(object sender, RoutedEventArgs e)
       {
          RemoveFolder_Click(sender, e);
+      }
+
+      private void DuplicateLauncher_Click(object sender, RoutedEventArgs e)
+      {
+         if (LaunchersList.SelectedItem is not QuickLauncher source) return;
+
+         string json = JsonSerializer.Serialize(source);
+         var copy = JsonSerializer.Deserialize<QuickLauncher>(json);
+         if (copy == null) return;
+
+         copy.Id = Guid.NewGuid();
+         copy.Name = source.Name + " (Copy)";
+         copy.IsPinned = false;
+
+         Launchers.Add(copy);
+         Shared.SaveLauncher(copy);
+      }
+      
+      private void ExportLauncher_Click(object sender, RoutedEventArgs e)
+      {
+         if (LaunchersList.SelectedItem is not QuickLauncher launcher) return;
+
+         var dlg = new Microsoft.Win32.SaveFileDialog
+         {
+            FileName = launcher.Name + ".json",
+            Filter = "Launcher profile (*.json)|*.json"
+         };
+         if (dlg.ShowDialog() != true) return;
+
+         File.WriteAllText(dlg.FileName,
+            JsonSerializer.Serialize(launcher, new JsonSerializerOptions { WriteIndented = true }));
+      }
+
+      private void ImportLauncher_Click(object sender, RoutedEventArgs e)
+      {
+         var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Launcher profile (*.json)|*.json" };
+         if (dlg.ShowDialog() != true) return;
+
+         try
+         {
+            var launcher = JsonSerializer.Deserialize<QuickLauncher>(File.ReadAllText(dlg.FileName));
+            if (launcher == null) return;
+
+            // neue Id, damit kein bestehendes Profil überschrieben wird
+            launcher.Id = Guid.NewGuid();
+            launcher.IsPinned = false;
+
+            Launchers.Add(launcher);
+            Shared.SaveLauncher(launcher);
+         }
+         catch (JsonException)
+         {
+            MessageBox.Show("Not a valid profile file.", "Import", MessageBoxButton.OK, MessageBoxImage.Warning);
+         }
+      }
+      
+      private void DeleteLauncher_Click(object sender, RoutedEventArgs e)
+      {
+         if (LaunchersList.SelectedItem is not QuickLauncher launcher) return;
+
+         var result = MessageBox.Show(
+            $"Delete launcher '{launcher.Name}' with all its links?", "Confirm Delete",
+            MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+         if (result != MessageBoxResult.Yes) return;
+
+         Shared.DeleteLauncher(launcher);
+         Launchers.Remove(launcher);
       }
    }
 }

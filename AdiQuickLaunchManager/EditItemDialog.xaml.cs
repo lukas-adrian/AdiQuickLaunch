@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.IO;
+using System.Windows;
 using Microsoft.Win32;
 
 namespace AdiQuickLaunchManager;
@@ -10,12 +11,15 @@ public partial class EditItemDialog : Window
     public string ItemParameters { get; private set; }
         
     private readonly bool _isDirectory;
+    
+    public bool ItemIsDirectory { get; private set; }
 
     
     public EditItemDialog(bool isDirectory, string name = "", string path = "", string parameters = "")
     {
         InitializeComponent();
         _isDirectory = isDirectory;
+        ItemIsDirectory = isDirectory;
         Title = isDirectory ? "Edit Folder" : "Edit Item";
         NameBox.Text = name;
         PathBox.Text = path;
@@ -64,6 +68,13 @@ public partial class EditItemDialog : Window
         ItemName = NameBox.Text.Trim();
         ItemPath = PathBox.Text.Trim();
         ItemParameters = ParametersBox.Text.Trim();
+        // Typ aus dem tatsächlichen Pfad ableiten, sonst Typ des Buttons behalten
+        string expanded = Environment.ExpandEnvironmentVariables(ItemPath);
+        if (Directory.Exists(expanded))
+            ItemIsDirectory = true;
+        else if (File.Exists(expanded))
+            ItemIsDirectory = false;
+        
         DialogResult = true;
     }
 
