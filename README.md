@@ -35,7 +35,16 @@ If you open that list you just say "Pin to Taskbar" in the Taskbar menu (right m
 
 ## Last changes:
 
-### 26.5.7.17
+### 26.12.13.13
+- Launcher: right-click context menu with Run as administrator
+- Manager: duplicate, export/import and delete profiles
+- Environment variables in paths (e.g. %appdata%)
+- Portable version (ZIP with portable.txt, profiles are stored in the Data folder)
+- No pdb files or language folders in the release
+ 
+### 26.12.12.15
+- Drag & Drop of files, folders and shortcuts from Windows into the Manager and the Launcher
+- Launcher: right-click context menu with Remove
 - Installer checks for the .NET 10 Desktop Runtime and shows the download link if missing
 
 ### 26.5.7.16
