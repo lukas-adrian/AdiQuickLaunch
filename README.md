@@ -59,15 +59,16 @@ All profiles are saved under %APPDATA%\AdiSoft\AdiQuickLauncher\GUID.json with a
 
 ## Still to do:
 
-- ~~Drag & Drop of files/applications and folders from Windows into the Manager~~
-- ~~Drag & Drop from Windows into the Launcher (works when the Launcher is pinned, otherwise it closes on focus loss)~~
-- ~~Launcher: right-click context menu with Remove (with confirmation)~~
 - Launcher: right-click context menu with Edit
-- ~~Launcher: update the jump list after every change~~
 - Add dialog: pick from installed apps (Start Menu shortcuts) instead of searching for the exe
 - Resizeable Launcher
-- ~~Find out if Pin to Taskbar can be set automatically~~ (not possible)
-- (Brainstorming idea: dockable launcher, e.g. snapped to a screen edge when opened via left click)
+- Backup: move QuickItem into its own file (cleanup)
+
+## Maybe:
+
+- Separators / categories inside the Launcher window
+- Custom icon per item
+- Tray icon / autostart
 
 Here how it looks like if I use the "Pin to taskbar" Windows function (right mouse click):
 
