@@ -35,7 +35,16 @@ If you open that list you just say "Pin to Taskbar" in the Taskbar menu (right m
 
 ## Last changes:
 
-### 26.5.7.17
+### 26.12.13.13
+- Launcher: right-click context menu with Run as administrator
+- Manager: duplicate, export/import and delete profiles
+- Environment variables in paths (e.g. %appdata%)
+- Portable version (ZIP with portable.txt, profiles are stored in the Data folder)
+- No pdb files or language folders in the release
+ 
+### 26.12.12.15
+- Drag & Drop of files, folders and shortcuts from Windows into the Manager and the Launcher
+- Launcher: right-click context menu with Remove
 - Installer checks for the .NET 10 Desktop Runtime and shows the download link if missing
 
 ### 26.5.7.16
@@ -59,15 +68,16 @@ All profiles are saved under %APPDATA%\AdiSoft\AdiQuickLauncher\GUID.json with a
 
 ## Still to do:
 
-- ~~Drag & Drop of files/applications and folders from Windows into the Manager~~
-- ~~Drag & Drop from Windows into the Launcher (works when the Launcher is pinned, otherwise it closes on focus loss)~~
-- ~~Launcher: right-click context menu with Remove (with confirmation)~~
 - Launcher: right-click context menu with Edit
-- ~~Launcher: update the jump list after every change~~
 - Add dialog: pick from installed apps (Start Menu shortcuts) instead of searching for the exe
 - Resizeable Launcher
-- ~~Find out if Pin to Taskbar can be set automatically~~ (not possible)
-- (Brainstorming idea: dockable launcher, e.g. snapped to a screen edge when opened via left click)
+- Backup: move QuickItem into its own file (cleanup)
+
+## Maybe:
+
+- Separators / categories inside the Launcher window
+- Custom icon per item
+- Tray icon / autostart
 
 Here how it looks like if I use the "Pin to taskbar" Windows function (right mouse click):
 
