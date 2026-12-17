@@ -82,3 +82,8 @@ All profiles are saved under %APPDATA%\AdiSoft\AdiQuickLauncher\GUID.json with a
 Here how it looks like if I use the "Pin to taskbar" Windows function (right mouse click):
 
 <img width="322" height="430" alt="Screenshot1" src="https://github.com/user-attachments/assets/e66a7119-0d5b-41e5-a36c-73d3bee69368" />
+
+The Manager for all quick launcher. Red means is missing:
+<img width="784" height="792" alt="manager" src="https://github.com/user-attachments/assets/fe616e94-7e75-40cc-ab1d-e02bca14e887" />
+
+
